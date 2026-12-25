@@ -50,6 +50,19 @@ uniform attenuation, not undo a badly smeared-out pulse shape. See
 `VALIDATED_KNOWLEDGE.md` V1 for the full table and tissue-property
 caveats.
 
+**V2 (confirmed, conditional):** does time-reversal pre-compensation
+of the launched waveform recover a sharper, stronger focus at depth
+than a naive pulse, at matched transmit energy? Only in a specific
+pulse-width window: at the project's original 0.5 ns pulse, almost
+no benefit (consistent with V1's "nearly flat channel" finding), but
+at a shorter 0.1 ns pulse, matched-filter time-reversal gives a real
+double win -- +21% peak field and an 11% narrower focal pulse,
+simultaneously, for the same transmit energy. A separate
+deconvolution strategy trades peak field for much stronger pulse
+compression instead (up to 27% narrower, but a real amplitude cost)
+-- a genuinely different design tradeoff, not just a worse version of
+matched filtering. See `VALIDATED_KNOWLEDGE.md` V2.
+
 ## Project layout
 
 - `src/eit/layered_medium.py` -- plane-wave transfer-matrix (thin-
@@ -61,7 +74,11 @@ caveats.
   envelope/FWHM metrics.
 - `src/eit/layered_dispersion_experiment.py` -- V1's experiment
   script.
-- `tests/` -- regression tests for both physics modules.
+- `src/eit/time_reversal.py` -- matched-filter and regularized-
+  inverse pre-compensation filters.
+- `src/eit/time_reversal_focusing_experiment.py` -- V2's experiment
+  script.
+- `tests/` -- regression tests for the physics modules.
 - Research-state files: `RESEARCH_OBJECTIVE.md`, `HYPOTHESES.md`,
   `VALIDATED_KNOWLEDGE.md`, `FAILED_EXPERIMENTS.md`,
   `METHODOLOGY.md`, `EXPERIMENT_BACKLOG.md`, `CHANGELOG.md`.

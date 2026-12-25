@@ -10,7 +10,8 @@
 2. **[H2] Time-reversal pre-compensation vs. naive launch** -- compare
    focal peak field and pulse width at depth for a time-reversed
    pre-compensated waveform vs. the naive launched waveform, in the
-   same validated model.
+   same validated model. STATUS: DONE (V2) -- confirmed, conditional
+   on pulse width; see VALIDATED_KNOWLEDGE.md V2.
 3. **[H3] Depth/bandwidth feasibility bound on pre-compensation** --
    quantify how the required pre-compensation waveform's bandwidth
    and peak-to-average ratio scale with target depth, and identify
