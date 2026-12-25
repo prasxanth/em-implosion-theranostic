@@ -1,0 +1,78 @@
+# em-implosion-theranostic: steerable EM-implosion pulse therapy vs. Baum's open dispersion problem
+
+A from-scratch simulation research project, sibling to `../sem-ai/`
+and `../tva-antenna/`, following the same RSI (Recursive Self-
+Improving) research protocol: persistent research-state files,
+local-only git checkpoints, and write-ups of refuted results
+alongside confirmed ones.
+
+## The question
+
+Baum's prolate-spheroidal impulse-radiating-antenna (IRA) work
+focuses a fast electromagnetic pulse to a near-field spot, and a
+graded-permittivity lens there sharpens that focus further (SSN 501,
+509, 512, 537) -- validated with real 100 ps experiments (EMIM
+50-51). But Baum explicitly flagged an open problem he never solved:
+a pulse aimed at a *deep* target (inside tissue, for non-invasive
+nanosecond-pulse therapy) suffers attenuation and dispersion on the
+way there (BeN 3) -- the pulse that arrives is not the pulse that was
+launched.
+
+This project asks: can **time-reversal focusing** -- pre-distorting
+the launched waveform using the tissue's own modeled impulse
+response, so the distortion undoes itself by the time the pulse
+reaches depth -- recover a sharp, strong focus at depth that a naive
+pulse cannot achieve? See `../Baum_Notes_Breakthrough_Opportunities.md`
+opportunity #1 for the original brainstorm this project picks up, and
+`RESEARCH_OBJECTIVE.md` for the full research question and its
+explicitly stated scope limits.
+
+## Scope, stated up front
+
+This is a from-scratch numerical simulation of a reduced-order model
+(plane-wave transfer-matrix propagation through a layered lossy-
+dielectric stack) -- no commercial EM solver, no hardware, no real
+tissue or cell experiments. Any claim here is about this simulation,
+not about validated clinical or biophysical results. See
+`RESEARCH_OBJECTIVE.md` for the full scope statement.
+
+## What's been found so far
+
+**V1 (confirmed, with a surprise):** does a layered skin/fat/muscle
+stack measurably attenuate and disperse a nanosecond pulse with
+depth? Attenuation: yes, strongly -- peak field drops to ~3.8% of the
+launched value by 6 cm depth. Dispersion (pulse broadening): much
+weaker than expected at this pulse width (~0.5 ns) -- envelope FWHM
+changes by only ~2-4% across the same depth range. This reframes the
+project's next question: at these parameters, time-reversal
+compensation mainly needs to recover lost amplitude from a fairly
+uniform attenuation, not undo a badly smeared-out pulse shape. See
+`VALIDATED_KNOWLEDGE.md` V1 for the full table and tissue-property
+caveats.
+
+## Project layout
+
+- `src/eit/layered_medium.py` -- plane-wave transfer-matrix (thin-
+  film characteristic-matrix) model of transmission/reflection
+  through a stack of lossy dielectric layers. Validated against the
+  textbook Fresnel normal-incidence formulas.
+- `src/eit/pulse_propagation.py` -- FFT-domain propagation of a
+  time-domain monocycle pulse through a layered_medium.py stack, plus
+  envelope/FWHM metrics.
+- `src/eit/layered_dispersion_experiment.py` -- V1's experiment
+  script.
+- `tests/` -- regression tests for both physics modules.
+- Research-state files: `RESEARCH_OBJECTIVE.md`, `HYPOTHESES.md`,
+  `VALIDATED_KNOWLEDGE.md`, `FAILED_EXPERIMENTS.md`,
+  `METHODOLOGY.md`, `EXPERIMENT_BACKLOG.md`, `CHANGELOG.md`.
+
+## Running things
+
+```
+cd em-implosion-theranostic
+/usr/bin/python3 tests/test_layered_medium.py
+/usr/bin/python3 tests/test_pulse_propagation.py
+PYTHONPATH=src /usr/bin/python3 -m eit.layered_dispersion_experiment
+```
+
+No external dependencies beyond `numpy`.

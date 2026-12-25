@@ -1,0 +1,25 @@
+# Experiment Backlog
+
+1. **[H1] Quantify dispersion/attenuation through a layered
+   skin/fat/muscle model** -- build and validate the propagation
+   module, then measure how a representative nanosecond pulse
+   degrades (peak field drop, pulse broadening) by the time it
+   reaches representative target depths (2-6 cm). STATUS: DONE (V1)
+   -- attenuation confirmed strongly, broadening weaker than
+   expected at this pulse width; see VALIDATED_KNOWLEDGE.md V1.
+2. **[H2] Time-reversal pre-compensation vs. naive launch** -- compare
+   focal peak field and pulse width at depth for a time-reversed
+   pre-compensated waveform vs. the naive launched waveform, in the
+   same validated model.
+3. **[H3] Depth/bandwidth feasibility bound on pre-compensation** --
+   quantify how the required pre-compensation waveform's bandwidth
+   and peak-to-average ratio scale with target depth, and identify
+   where it would exceed a realistic solid-state pulser's capability.
+4. **[H4] Graded-permittivity lens vs. time-reversal, combined or
+   competing** -- add a lens stage to the model and test whether its
+   benefit is independent of, additive with, or partially cancels
+   time-reversal compensation's benefit.
+5. **[H5] Dose-law (E*tau*sqrt(N)) self-consistency under dispersion**
+   -- evaluate the dose metric on the post-propagation waveform and
+   check it stays finite, monotonic and well-behaved as model
+   parameters vary.
