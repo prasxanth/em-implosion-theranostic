@@ -1,0 +1,679 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage{parskip}
+
+\title{\textbf{Pre-Compensating a Nanosecond Pulse for Its Own Trip Through Tissue:\\
+A Simulation Study of Time-Reversal Focusing\\
+Against Baum's Open Dispersion Problem}}
+
+\author{Prashanth Kumar\\ \small{Independent research}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Carl E. Baum's work on prolate-spheroidal impulse-radiating antennas
+established how to focus a fast electromagnetic pulse tightly in
+free space, and how a graded-permittivity lens can sharpen that
+focus further -- both validated experimentally. He also explicitly
+flagged, and left unsolved, a harder problem relevant to non-invasive
+nanosecond-pulse therapy: a pulse aimed at a target a few centimeters
+inside tissue is attenuated and dispersed on the way there, so the
+pulse that arrives is not the pulse that was launched. This paper
+asks whether \emph{time-reversal pre-compensation} -- pre-distorting
+the launched waveform using a model of the tissue's own transfer
+function, so that the tissue's own distortion approximately undoes
+itself by the time the pulse reaches depth -- can recover a sharper
+or stronger focus at depth than an uncompensated pulse, at matched
+transmit energy. Using a from-scratch, reduced-order simulation (a
+plane-wave transfer-matrix model of a layered skin/fat/muscle stack;
+no commercial electromagnetic solver, no hardware, no biological
+measurement), we ran seven checks, the sixth of which forced a
+revision of the first five: an initial frequency-independent tissue
+approximation significantly understated real dispersion at the short
+pulse widths (0.02--0.1 ns) the project's actual findings depend on.
+Rerunning those findings under a more realistic single-pole
+Debye-relaxation tissue model (the seventh and final check) shows
+that matched-filter time-reversal's benefit is real and substantially
+\emph{larger} under the realistic channel (up to $2.1\times$ peak
+field at a representative depth, versus $1.2\times$ under the flat
+approximation), but that an apparent ``double win'' -- simultaneous
+peak-field and focal-width improvement -- found under the flat model
+does not survive: under realistic dispersion, a stronger
+pre-compensated focus is reliably \emph{wider}, not narrower, a
+genuine trade-off rather than a free gain. A graded coupling lens's
+own isolated benefit, substantial under the flat model, becomes
+negligible to slightly negative at the pulse widths where real
+dispersion dominates. We report every finding, including this
+mid-project revision, as found.
+\end{abstract}
+
+\tableofcontents
+
+% ============================================================
+\section{Introduction}
+% ============================================================
+
+\subsection{Baum's focusing work, and the problem he left open}
+
+A prolate-spheroidal impulse-radiating antenna (IRA) can focus a
+fast electromagnetic pulse to a tight spot in its near field --
+established and experimentally validated by Carl E. Baum and
+collaborators (summarized across several of Baum's Sensor and
+Simulation Notes). A graded-permittivity lens placed near that focus
+sharpens it further and boosts the peak field there, the
+electromagnetic analogue of an anti-reflection coating reducing
+reflection loss at an optical interface; documented sub-nanosecond
+experiments confirmed both field enhancement and a measurable
+beam-width reduction from this technique.
+
+Baum's own notes, however, explicitly flag a harder, unsolved
+problem relevant to a specific application: non-invasive therapy
+that requires delivering a fast pulse not to a point in free space,
+but to a target a few centimeters \emph{inside} biological tissue.
+Tissue is a lossy, and -- as this paper's own sixth finding
+underscores -- a genuinely dispersive medium: different frequency
+components of a pulse are attenuated and phase-shifted by different
+amounts on the way to the target. The pulse that arrives at depth is
+not the pulse that was launched, and Baum did not solve this problem
+in the notes this project draws from.
+
+\subsection{The idea tested here: pre-distort the pulse to cancel the tissue's own distortion}
+
+This paper investigates a specific, falsifiable answer to that open
+problem: \emph{time-reversal pre-compensation}. If the tissue
+channel's transfer function $T(f)$ (how much it attenuates and
+phase-shifts each frequency component) is known or modeled, one can
+pre-distort the transmitted waveform's own spectrum by that same
+transfer function's complex conjugate, so that the distortion the
+tissue subsequently applies approximately cancels the pre-distortion
+already built in -- the same principle used in acoustic
+room-equalization, where a venue's known reverberation is
+pre-compensated in the signal sent to the speakers so that what the
+audience hears, not what the speaker itself outputs, sounds correct.
+Two concrete pre-compensation strategies are compared throughout this
+paper: a \emph{matched filter} ($E_0(f)\cdot\overline{T(f)}$, which
+provably maximizes received peak amplitude at fixed transmit energy
+in a linear channel, with bounded gain by construction since
+$|\overline{T(f)}| = |T(f)| \le 1$ for a passive lossy medium), and a
+\emph{regularized-inverse (Wiener) filter}
+($E_0(f)\cdot\overline{T(f)}/(|T(f)|^2+\varepsilon)$, which targets
+waveform-\emph{shape} recovery instead of peak amplitude, a different
+objective that can demand unbounded gain at frequencies the channel
+has attenuated heavily).
+
+\subsection{What this paper is, and what it is not}
+
+Everything in this paper comes from a from-scratch Python simulation
+of a reduced-order model: a plane-wave transfer-matrix (thin-film
+characteristic-matrix) propagation of a Gaussian-derivative monocycle
+pulse through a layered, lossy-dielectric skin/fat/muscle stack. There
+is no commercial electromagnetic field solver, no physical hardware,
+and no tissue or cell experiment of any kind. Every numerical result
+below comes directly from running the project's own code, openly
+available alongside this paper together with an automated regression
+suite. Section~\ref{sec:discussion} returns explicitly to what this
+scope limitation does and does not let us claim.
+
+The research process deliberately revisited its own early modeling
+choice rather than letting it stand unquestioned. Section
+\ref{sec:v6} describes how the project's sixth check found that an
+initial frequency-independent tissue approximation, used for the
+first five findings, significantly understated real dispersion
+specifically at the pulse widths those findings depended on --
+and Section~\ref{sec:v7} reruns all four of those findings under a
+more realistic model, reporting the resulting revisions in full,
+including where an earlier, more flattering result did not survive.
+
+% ============================================================
+\section{Background and methods}
+\label{sec:methods}
+% ============================================================
+
+\subsection{Layered-medium propagation model}
+
+The physics layer (\texttt{layered\_medium.py}) implements the
+standard thin-film characteristic-matrix method for a stack of
+lossy dielectric layers under normal-incidence plane-wave
+propagation (the $\exp(+j\omega t)$ time convention is used
+throughout): each layer contributes a characteristic matrix
+\begin{equation}
+M = \begin{pmatrix}\cosh\delta & \sinh\delta / Y \\ Y\sinh\delta & \cosh\delta\end{pmatrix},
+\qquad \delta = \gamma d,
+\label{eq:charmatrix}
+\end{equation}
+where $d$ is the layer thickness, $\gamma$ is the complex propagation
+constant, and $Y = \sqrt{\varepsilon_{\mathrm{complex}}/\mu_0}$ is the
+complex optical admittance, with
+$\varepsilon_{\mathrm{complex}} = \varepsilon_r\varepsilon_0 - j\sigma/\omega$
+the complex permittivity combining relative permittivity
+$\varepsilon_r$ and conductivity $\sigma$. This model was validated
+against the textbook normal-incidence Fresnel transmission-line
+result for a single lossless interface before any lossy or
+multi-layer case was trusted, and is used unmodified throughout every
+finding in this paper -- including, critically, the Debye-relaxation
+tissue model introduced in Section~\ref{sec:v6}, since
+$\varepsilon_r$ and $\sigma$ can be passed as frequency-dependent
+arrays without any change to Eq.~\ref{eq:charmatrix}'s implementation.
+
+\subsection{Pulse propagation and the tissue stack}
+
+A $\sim\!0.5$ ns (and, in later findings, shorter) Gaussian-derivative
+monocycle pulse is propagated in the frequency domain (FFT, inverse
+FFT) through a skin (2 mm) / fat (8 mm) / variable-thickness muscle
+stack, with a matched semi-infinite muscle substrate beyond each
+evaluation depth so the measurement itself introduces no reflection
+artifact. Pulse metrics -- peak envelope amplitude and envelope
+full-width-at-half-maximum (FWHM), via a Hilbert envelope computed
+through the FFT -- are measured relative to the launched pulse.
+Baseline tissue dielectric values
+(skin $\varepsilon_r=40$/$\sigma=0.7$ S/m, fat $\varepsilon_r=5.5$/$\sigma=0.05$
+S/m, muscle $\varepsilon_r=50$/$\sigma=1.5$ S/m) are representative,
+loosely consistent with Gabriel et al.\ (1996) tissue-dielectric
+tables around 1 GHz -- not patient-specific values.
+
+\subsection{Time-reversal pre-compensation and feasibility proxies}
+
+Given the channel's transfer function $T(f)$ (obtained directly from
+the validated propagation model, i.e.\ the simulation's own ground
+truth), the matched-filter and Wiener pre-compensation filters
+described in Section~1.2 are applied to the transmitted spectrum,
+with every comparison performed at matched transmit energy so that
+any improvement reflects waveform shaping, not extra power.
+Pulser-feasibility proxies -- crest factor (time-domain peak/RMS, a
+proxy for required peak voltage) and occupied bandwidth (the
+frequency containing 99\% of transmit spectral energy, a proxy for
+required pulser rise time) -- are computed for each candidate
+transmit waveform and compared against the naive, uncompensated
+pulse's own requirements.
+
+\subsection{Graded coupling lens}
+
+An idealized, lossless graded-permittivity lens (8 layers, 5 mm total
+thickness, $\varepsilon_r$ stepped geometrically between free space
+and the skin's own $\varepsilon_r$) is inserted between the source and
+the skin surface to model the anti-reflection-coating-style reduction
+of aperture/skin reflection loss used in Baum's own lens work --
+distinct from, and tested in interaction with, time-reversal
+pre-compensation.
+
+\subsection{Dose-scaling consistency check}
+
+Baum's bioeffects notes propose that effects scale with
+$D = E\cdot\tau\cdot\sqrt{N}$ for peak field $E$, pulse duration
+$\tau$, and $N$ repeated pulses. This paper treats that scaling as an
+assumed modeling convention carried over from Baum's notes, not a
+biological claim to be tested; the check performed here is purely
+one of internal model consistency -- whether $D$, evaluated on the
+waveform actually delivered at depth after this model's attenuation,
+stays finite, positive, and monotonic, and composes correctly with
+the peak-field gains found elsewhere in the paper.
+
+\subsection{Debye-relaxation tissue model}
+
+Section~\ref{sec:v6} replaces the flat $(\varepsilon_r,\sigma)$
+approximation with a single-pole Debye-relaxation model per tissue,
+\begin{equation}
+\varepsilon_{\mathrm{complex}}(f) = \varepsilon_0\Big(\varepsilon_\infty + \frac{\Delta\varepsilon}{1+j\omega\tau_D}\Big) - j\frac{\sigma_{\mathrm{static}}}{\omega},
+\label{eq:debye}
+\end{equation}
+decomposed back into effective, frequency-dependent
+$(\varepsilon_r(f), \sigma(f))$ arrays that pass through
+Eq.~\ref{eq:charmatrix}'s existing, unmodified implementation exactly.
+Parameters were chosen for continuity with the flat model's static
+values ($\varepsilon_{\mathrm{static}}$ equal to the original flat
+$\varepsilon_r$) and literature-typical high-frequency limits
+($\varepsilon_\infty = 4.0$, $3.0$ for fat's lower water content) and
+relaxation time ($\tau_D = 7.0$ ps, bulk water's Debye relaxation time
+at body temperature), giving a dielectric-loss peak near 22.7 GHz --
+inside the bandwidth of the short pulses ($\tau = 0.02$--$0.1$ ns)
+that the project's own earlier findings depend on. This is a
+single-pole approximation to the dominant water-driven (``gamma'')
+dispersion in this band, not a fit to Gabriel, Lau \& Gabriel's
+(1996) full multi-pole (Cole-Cole) tissue model; see
+Section~\ref{sec:discussion}.
+
+All code (ten modules under \texttt{src/eit/}, one experiment script
+per numbered finding below) and a 15-test automated regression suite
+are included in the project repository alongside this paper,
+publicly available at
+\url{https://github.com/prasxanth/em-implosion-theranostic}, so every
+number reported below can be regenerated directly from source.
+
+% ============================================================
+\section{Results}
+\label{sec:results}
+% ============================================================
+
+Each finding below (V1 through V7) was run as an independent check.
+V6 did not confirm an earlier result; it found that V1--V5's shared
+modeling assumption significantly understated a real effect at the
+parameters those findings used, and V7 reruns V2--V5 accordingly.
+Both the original and the revised numbers are reported in full.
+
+\subsection{V1: tissue strongly attenuates a pulse with depth, but (under a flat tissue model) barely broadens it at this pulse width}
+\label{sec:v1}
+
+\textbf{Setup.} The skin/fat/muscle stack of Section~\ref{sec:methods}
+was driven with a $\sim\!0.5$ ns Gaussian-derivative monocycle, under
+the flat $(\varepsilon_r,\sigma)$ tissue approximation, and peak
+envelope amplitude and envelope FWHM were measured at total depths of
+2--6 cm, relative to the launched pulse.
+
+\textbf{Result.} Table~\ref{tab:v1} reports peak and FWHM ratios.
+
+\begin{table}[h]
+\centering
+\caption{V1 (flat tissue model): peak and FWHM ratio to the launched pulse, vs.\ depth.}
+\label{tab:v1}
+\begin{tabular}{lccc}
+\toprule
+depth (cm) & peak ratio & FWHM ratio & FWHM (ns) \\
+\midrule
+2.0 & 0.1714 & 1.041 & 0.760 \\
+3.0 & 0.1175 & 1.041 & 0.760 \\
+4.0 & 0.0806 & 1.034 & 0.755 \\
+5.0 & 0.0554 & 1.027 & 0.750 \\
+6.0 & 0.0380 & 1.021 & 0.745 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Conclusion.} Attenuation is strong and clearly measurable
+(peak field drops to $\sim$3.8\% of the launched value by 6 cm -- a
+real target for compensation to work against), but FWHM broadening
+is small (within $\sim$4\%, and slightly \emph{shrinking} with depth)
+at this specific 0.5 ns pulse width under the flat tissue model. This
+reframes the project's initial expectation: at these parameters, a
+compensation scheme mainly needs to recover lost amplitude from a
+fairly uniform attenuation, not undo a badly smeared pulse shape --
+a conclusion Section~\ref{sec:v6} later shows does not generalize to
+shorter pulse widths once a more realistic tissue model is used.
+
+\subsection{V2: time-reversal gives a real, simultaneous peak-and-width improvement at short pulse widths, under the flat tissue model}
+\label{sec:v2}
+
+\textbf{Setup.} Matched-filter and Wiener pre-compensation
+(Section~\ref{sec:methods}) were swept across pulse widths
+$\tau \in \{0.5, 0.3, 0.2, 0.1, 0.05, 0.02\}$ ns at three depths
+(3--5 cm), under the flat tissue model, at matched transmit energy.
+Depth dependence was negligible at fixed $\tau$; one representative
+depth (4 cm) is shown.
+
+\textbf{Result.} Table~\ref{tab:v2} reports peak and FWHM ratios
+relative to the naive, uncompensated pulse.
+
+\begin{table}[h]
+\centering
+\caption{V2 (flat tissue model): peak/FWHM ratio vs.\ naive, 4 cm depth.}
+\label{tab:v2}
+\begin{tabular}{lcccc}
+\toprule
+$\tau$ (ns) & mf peak ratio & mf FWHM ratio & Wiener peak ratio & Wiener FWHM ratio \\
+\midrule
+0.500 & 1.002 & 1.031 & 0.995 & 0.972 \\
+0.300 & 0.970 & 1.133 & 1.032 & 0.834 \\
+0.200 & 1.031 & 1.203 & 0.941 & 0.731 \\
+0.100 & 1.210 & 0.890 & 0.829 & 1.149 \\
+0.050 & 1.101 & 0.987 & 0.917 & 0.954 \\
+0.020 & 1.098 & 1.017 & 0.903 & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Conclusion.} At $\tau=0.5$ ns, neither strategy does much
+(within $\sim$3\%), consistent with V1's nearly-flat-channel finding
+at that bandwidth. At $\tau=0.1$ ns, matched-filter time-reversal
+gives a genuine double win: $+21\%$ peak field \emph{and} an $11\%$
+narrower focal pulse, simultaneously, at matched transmit energy.
+Wiener deconvolution instead trades peak amplitude for stronger pulse
+compression (up to 27\% narrower at $\tau=0.2$ ns, at a real amplitude
+cost down to 83\% of naive) -- a genuinely different design objective,
+not a worse version of matched filtering.
+
+\textbf{Caveat, carried forward explicitly.} This result assumes the
+channel transfer function $T(f)$ is known exactly (the simulation's
+own ground truth) and uses the flat tissue approximation flagged in
+V1. Both caveats become load-bearing in Sections~\ref{sec:v6}--\ref{sec:v7}.
+
+\subsection{V3: pre-compensation's extra hardware demand is modest where V2's benefit is real, under the flat tissue model}
+
+\textbf{Setup.} For every (depth, $\tau$) pair already tested in V2,
+crest factor and occupied bandwidth (Section~\ref{sec:methods}) were
+computed for the naive, matched-filter, and Wiener transmit
+waveforms, all at matched transmit energy.
+
+\textbf{Result.} At $\tau=0.1$ ns -- where V2's double win is real --
+Table~\ref{tab:v3} shows the feasibility ratios across three depths.
+
+\begin{table}[h]
+\centering
+\caption{V3 (flat tissue model): feasibility ratios at $\tau=0.1$ ns, pre-compensated/naive.}
+\label{tab:v3}
+\begin{tabular}{lccccc}
+\toprule
+depth (cm) & mf crest ratio & mf BW ratio & Wiener crest ratio & Wiener BW ratio & Wiener max gain \\
+\midrule
+3 & 1.072 & 1.026 & 1.026 & 0.949 & 1.309 \\
+4 & 1.083 & 1.026 & 1.032 & 0.949 & 1.309 \\
+5 & 1.095 & 1.026 & 1.038 & 0.949 & 1.308 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Conclusion.} Matched-filter time-reversal needs only
+7--10\% more peak voltage and $\sim$3\% more bandwidth than the naive
+pulse to buy V2's double win -- a modest incremental cost. The real
+feasibility bottleneck, under this model, is that the benefit only
+appears once the pulse is already short enough ($\tau\sim 0.1$ ns,
+$\sim$10 GHz-class bandwidth) for tissue's frequency-dependent loss to
+matter in the first place -- a constraint on the pulser that exists
+regardless of pre-compensation.
+
+\subsection{V4: a graded coupling lens and time-reversal mostly stack, with a peak-vs-width trade-off, under the flat tissue model}
+
+\textbf{Setup.} The idealized graded lens (Section~\ref{sec:methods})
+was compared across five variants at matched transmit energy, for
+$(\mathrm{depth}, \tau) \in \{3,4,5\text{ cm}\}\times\{0.5, 0.1\text{ ns}\}$:
+(A) naive, no lens; (B) naive, with lens; (C) matched-filter
+time-reversal against the tissue-only channel, no lens; (D) that same
+off-the-shelf time-reversal waveform propagated through lens+tissue
+(naive stacking); (E) matched-filter time-reversal re-derived against
+the full lens+tissue channel (an upper bound on joint optimization).
+
+\textbf{Result.} Table~\ref{tab:v4} shows peak and FWHM ratios at 4 cm
+(depth had almost no effect on the ratios).
+
+\begin{table}[h]
+\centering
+\caption{V4 (flat tissue model): peak ratios (lens alone, TR alone, predicted product, naive-stacked, re-optimized) and FWHM ratios, 4 cm.}
+\label{tab:v4}
+\begin{tabular}{lcccccccc}
+\toprule
+$\tau$ (ns) & lens & TR & predicted & stacked (D) & re-opt (E) & stacked FWHM & re-opt FWHM \\
+\midrule
+0.500 & 1.010 & 1.002 & 1.012 & 1.011 & 0.991 & 1.091 & 1.145 \\
+0.100 & 1.243 & 1.210 & 1.504 & 1.401 & 1.530 & 0.910 & 1.051 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Conclusion.} At $\tau=0.1$ ns, naively stacking both
+techniques ($+40.1\%$) falls short of the $+50.4\%$ an independent
+product would predict, but captures $\sim$92\% of the fully
+re-optimized bound ($+53.0\%$) without redesigning either technique.
+Re-optimization recovers the gap but trades away focal width (FWHM
+$1.051$, i.e.\ 5\% wider) versus naive stacking's 9\% narrower result
+-- a peak-vs-width trade-off invisible when either technique is
+tested alone.
+
+\subsection{V5: the dose-scaling metric stays well-behaved, and quantifies V2/V4's pulse-count payoff, under the flat tissue model}
+
+\textbf{Setup.} The dose metric $D = E\cdot\tau\cdot\sqrt{N}$
+(Section~\ref{sec:methods}) was evaluated on the post-propagation,
+delivered field across depths $\{2,\dots,6\}$ cm, $\tau \in \{0.5, 0.1\}$
+ns, and $N \in \{1,4,16,64\}$ (40 points total), checking finiteness,
+positivity, and monotonicity in depth and $N$. A target dose
+(the naive $N=1$ dose at 4 cm/0.1 ns) was then used to compute
+$N_{\mathrm{required}} = (D_{\mathrm{target}}/(E\cdot\tau))^2$ for
+each delivery variant.
+
+\textbf{Result.} All 40 points were finite, positive, and strictly
+monotonic as required. Table~\ref{tab:v5} shows the pulse-count
+result at 4 cm/0.1 ns.
+
+\begin{table}[h]
+\centering
+\caption{V5 (flat tissue model): pulse count required to match the naive target dose, 4 cm/0.1 ns.}
+\label{tab:v5}
+\begin{tabular}{lcc}
+\toprule
+delivery & peak ratio vs.\ naive & $N_{\mathrm{required}}$ \\
+\midrule
+naive & 1.000 & 1.000 \\
+time-reversal only & 1.210 & 0.683 \\
+lens only & 1.243 & 0.647 \\
+lens + time-reversal combined & 1.530 & 0.427 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Conclusion.} Each $N_{\mathrm{required}}$ matches
+$1/(\text{peak ratio})^2$ exactly, confirming the dose metric composes
+correctly with V2/V4's delivered-field gains. The combined
+lens+time-reversal delivery needs only $\sim$43\% as many pulses
+(roughly $2.3\times$ fewer) as naive delivery to reach the same target
+dose -- a statement about this simulation's internal consistency, not
+a biological claim.
+
+\subsection{V6: a realistic Debye-relaxation tissue model reveals dispersion is much stronger than the flat model assumed, specifically where V2--V5's findings live}
+\label{sec:v6}
+
+\textbf{Setup.} Every finding above (V1--V5) shared a standing caveat:
+tissue dielectric properties were treated as frequency-independent.
+Real tissue has a well-characterized dispersive feature in exactly
+this band -- the water-dominated ``gamma dispersion,'' a Debye
+relaxation near 20 GHz (Gabriel, Lau \& Gabriel, 1996). The
+single-pole Debye model of Eq.~\ref{eq:debye} was built, validated
+against known Debye limits (low-frequency $\varepsilon_r \to
+\varepsilon_{\mathrm{static}}$, high-frequency $\varepsilon_r \to
+\varepsilon_\infty$, dielectric loss peaking exactly at the relaxation
+frequency, and exact round-trip decomposition through the existing,
+unmodified propagation model -- 5/5 tests passing), and V1's exact
+comparison was rerun across \emph{all} of V1--V5's pulse widths, not
+just the original 0.5 ns.
+
+\textbf{Result.} At the original 0.5 ns pulse width, FWHM broadening
+is now 6.5--10.5\% across 2--6 cm depth -- 2--5$\times$ more than the
+flat model's $\sim$2--4\%, though still modest. At the shorter pulse
+widths V2--V5's findings actually depend on, the picture changes
+qualitatively. Table~\ref{tab:v6} shows FWHM ratio (launched vs.\
+arrived) across the full pulse-width range.
+
+\begin{table}[h]
+\centering
+\caption{V6 (Debye tissue model): FWHM ratio to launched pulse, by pulse width and depth.}
+\label{tab:v6}
+\begin{tabular}{lcc}
+\toprule
+$\tau$ (ns) & FWHM ratio, 4 cm & FWHM ratio, 6 cm \\
+\midrule
+0.500 & 1.085 & 1.105 \\
+0.200 & 1.662 & 1.776 \\
+0.100 & 2.727 & 3.106 \\
+0.050 & 5.014 & 5.959 \\
+0.020 & 12.034 & 14.542 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Conclusion.} At $\tau=0.1$ ns -- the exact pulse width V2's
+double win and V3's feasibility bound were derived from -- the pulse
+now broadens to 2.7--3.1$\times$ its launched width by depth, not the
+few-percent effect the flat model implied. This does not refute the
+existence of a time-reversal benefit (a channel with real, strong
+dispersion is if anything a more natural candidate for pre-compensation),
+but V2--V5's specific numbers were derived against a channel model that
+significantly underestimates real dispersion exactly where those
+findings live, and are provisional pending the rerun in
+Section~\ref{sec:v7}.
+
+\subsection{V7: rerunning V2--V5 under the Debye tissue model substantially revises their numbers, and overturns V2's double win and V4's lens-benefit framing}
+\label{sec:v7}
+
+\textbf{Setup.} V2 (time-reversal), V3 (feasibility), V4 (lens
+interaction), and V5 (dose/pulse-count) were rerun with the identical
+comparisons and methodology as the originals, substituting only the
+Debye-relaxation channel of Section~\ref{sec:v6}.
+
+\textbf{V2 rerun.} At $\tau=0.1$ ns/4 cm, matched-filter peak gain is
+now $2.10\times$ (vs.\ the flat model's $1.21\times$), reaching
+14--22$\times$ at $\tau=0.02$ ns across 3--5 cm -- a real
+pulse-compression effect, not an artifact. But the double win does
+\emph{not} survive: matched-filter FWHM is now reliably
+\emph{worse} than naive ($1.40$--$1.67\times$ wider at
+$\tau=0.1$--$0.02$ ns). Wiener deconvolution shows the opposite
+extreme -- peak ratios as low as $0.31$ for FWHM as narrow as
+$0.55$--$0.65\times$. Under real dispersion, both strategies trade
+peak for width more sharply than the flat model suggested; neither
+gives both for free.
+
+\textbf{V3 rerun.} The feasibility direction flips at short pulse
+widths: matched-filter's transmit waveform now needs \emph{less}
+peak voltage (crest ratio as low as $0.31$--$0.73$ at
+$\tau=0.02$--$0.1$ ns) and less bandwidth (as low as $0.09$--$0.51\times$
+naive) -- because $\overline{T(f)}$ now suppresses frequencies the
+Debye relaxation already attenuates heavily, so the matched filter
+asks for less there, not more. This is a more favorable feasibility
+picture in one sense, but may partly reflect the filter correctly
+declining to chase frequencies the channel has attenuated past useful
+recovery, rather than a genuine pulser-efficiency gain (see
+Section~\ref{sec:discussion}).
+
+\textbf{V4 rerun.} The lens's isolated benefit -- $+24\%$ under the
+flat model at $\tau=0.1$ ns -- is now negligible to slightly negative
+($0.93$--$1.00\times$), while time-reversal's own gain dominates
+($1.84$--$2.32\times$). Stacking shows little additional benefit from
+the lens beyond time-reversal alone; FWHM for both stacked and
+re-optimized cases is reliably worse ($1.44$--$1.52\times$).
+
+\textbf{V5 rerun.} At depth=4 cm/$\tau=0.1$ ns, Table~\ref{tab:v7v5}
+shows the revised pulse-count requirement.
+
+\begin{table}[h]
+\centering
+\caption{V7 rerun of V5 (Debye tissue model): pulse count vs.\ naive, 4 cm/0.1 ns.}
+\label{tab:v7v5}
+\begin{tabular}{lc}
+\toprule
+delivery & $N_{\mathrm{required}}$ \\
+\midrule
+naive & 1.000 \\
+time-reversal alone & 0.226 \\
+lens alone & 1.097 \\
+lens + time-reversal combined & 0.233 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Time-reversal alone gives a $\sim$4.4$\times$ pulse-count reduction
+(vs.\ the flat model's $1.46\times$); the lens alone now needs
+\emph{more} pulses than naive, not fewer; and the combined delivery is
+statistically indistinguishable from time-reversal alone.
+
+\textbf{Conclusion.} V2--V5's qualitative existence claims (time-reversal
+helps; the dose law composes correctly) survive and, if anything,
+strengthen under the realistic channel. But several specific numbers
+and qualitative framings do not survive unchanged: (1) V2's
+simultaneous peak-and-width double win becomes a genuine trade-off;
+(2) V3's ``modest extra cost'' becomes ``no extra cost, possibly
+less,'' for a different and more cautious reason than originally
+hoped; (3) V4's lens benefit becomes negligible-to-slightly-negative
+at the pulse widths where real dispersion dominates, making the
+lens-vs-time-reversal interaction question largely moot there; (4)
+V5's pulse-count reduction from time-reversal alone roughly triples
+(from $\sim$1.46$\times$ to $\sim$4.4$\times$), while the lens's own
+contribution turns negligible-to-negative. This entry's numbers, not
+V2--V5's original flat-model figures, should be cited for any specific
+quantitative claim about this project.
+
+% ============================================================
+\section{Discussion}
+\label{sec:discussion}
+% ============================================================
+
+\subsection{What V6--V7 demonstrate about the research process, not just the physics}
+
+The most important methodological result in this paper is not any
+single number in Table~\ref{tab:v7v5}; it is that the project's own
+first-pass tissue model was identified as insufficiently realistic
+\emph{before} its downstream conclusions were published as final, and
+that every affected finding was rerun and reported with its revised
+numbers rather than only the more flattering original ones retained.
+V2's ``double win'' in particular is exactly the kind of
+too-good-to-be-true result (simultaneous improvement on two metrics
+that usually trade off against each other) that warranted the
+scrutiny V6 eventually gave it.
+
+\subsection{Scope and what real validation would require}
+
+This paper reports results from a from-scratch, reduced-order
+numerical simulation: a plane-wave transfer-matrix model of a layered
+dielectric stack, with pulse metrics computed via FFT-domain
+propagation. It is not a full electromagnetic field simulation (no
+solver handling real 3-D tissue geometry, inhomogeneity, or
+scattering), and nothing here has been built or measured in hardware
+or biological tissue. The Debye-relaxation tissue model of
+Section~\ref{sec:v6}, while a substantial improvement over the flat
+approximation used in V1--V5, is still a single-pole approximation to
+the dominant water-driven dispersion in this band, not a fit to
+Gabriel, Lau \& Gabriel's (1996) full multi-pole (Cole-Cole) tissue
+model, which includes additional dispersion poles at lower
+frequencies. The graded coupling lens is idealized and lossless, and
+its one tested geometry was not itself re-optimized for the Debye
+channel. The time-reversal filters throughout assume the channel
+transfer function $T(f)$ is known exactly (the simulation's own
+ground truth); a real system would need to measure or model it,
+for instance via the Brewster-angle layered-tissue diagnosis
+technique described elsewhere in Baum's notes, which is not attempted
+here. ``Dose'' throughout this paper means a mathematical
+consistency check on a scaling formula carried over from Baum's
+notes, not a tested biological claim.
+
+We consider this a legitimate first-pass feasibility and
+mechanism-identification study -- exactly the kind of reduced-order
+modeling an engineer would do before committing to a full
+electromagnetic simulation or physical prototype -- but only a first
+pass. The clear next steps, if this line of work is pursued further,
+are: fitting a full multi-pole tissue-dielectric model to published
+data, re-optimizing the coupling lens for that realistic channel,
+validating the propagation model against a full electromagnetic field
+solver on real tissue geometry, and -- furthest from what any
+simulation alone can settle -- validating any delivered-dose
+prediction against actual biological measurement. None of these are
+attempted here, and we make no claim that this paper's simulation
+settles any of them.
+
+% ============================================================
+\section*{Acknowledgments}
+% ============================================================
+
+Claude (Anthropic) was used throughout this project as a coding and
+research assistant: implementing the simulation code, running the
+seven experiments described above, and drafting text including this
+paper. The decision to revisit the tissue model (V6) and rerun its
+downstream findings (V7) rather than publishing V1--V5 as final, and
+the interpretation of every result and caveat reported here, are the
+author's.
+
+% ============================================================
+\section*{References}
+% ============================================================
+
+\begin{enumerate}[leftmargin=1.5em]
+\item C.\ E.\ Baum, research notes on prolate-spheroidal
+impulse-radiating antennas, graded-index lens focusing, and
+bioeffects scaling, summarized in this project's accompanying
+brainstorm document
+(\texttt{../Baum\_Notes\_Breakthrough\_Opportunities.md}, opportunity
+\#1). No formal publication of this specific time-reversal-for-tissue
+idea is cited here; the notes are the originating source of the
+research question this paper investigates, not a claim of prior
+quantitative results.
+\item C.\ Gabriel, R.\ W.\ Lau, and S.\ Gabriel, ``The dielectric
+properties of biological tissues: III. Parametric models for the
+dielectric spectrum of tissues,'' \emph{Physics in Medicine and
+Biology}, vol.\ 41, no.\ 11, pp.\ 2271--2293, 1996.
+\end{enumerate}
+
+\end{document}

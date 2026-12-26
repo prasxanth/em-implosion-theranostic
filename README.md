@@ -156,6 +156,14 @@ much larger under the real channel (~4.4x fewer pulses vs. ~1.46x),
 while the lens's own contribution turns negligible-to-negative. See
 `VALIDATED_KNOWLEDGE.md` V7 for the full comparison tables.
 
+## Plain-language versions
+
+- `ELI5.md` -- a no-jargon explainer of the whole project, for anyone
+  who isn't a biomedical engineer.
+- `paper/paper.tex` (and `paper/paper.pdf`) -- a plain-language,
+  arXiv-style writeup of all seven findings, with full tables and
+  caveats, including the V6/V7 revision.
+
 ## Project layout
 
 - `src/eit/layered_medium.py` -- plane-wave transfer-matrix (thin-
