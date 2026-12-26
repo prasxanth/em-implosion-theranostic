@@ -22,3 +22,11 @@
   energy. Confirmed modest incremental cost (7-10% peak voltage, ~3%
   bandwidth) where V2's benefit is real -- see
   `VALIDATED_KNOWLEDGE.md` V3.
+
+## 2026-12-26
+- V4: added a graded-permittivity coupling lens and tested whether
+  its benefit is independent of, additive with, or in conflict with
+  time-reversal pre-compensation. Confirmed a real interaction: naive
+  stacking of both techniques captures ~92% of the product-predicted
+  combined gain and reveals a peak-vs-FWHM tradeoff invisible when
+  either technique is tested alone -- see `VALIDATED_KNOWLEDGE.md` V4.

@@ -188,3 +188,74 @@ simulation's own ground truth, not a measured channel. (3) The
 "modest cost" conclusion is scoped to the depth/tau combinations
 actually swept (3-5 cm, tau in [0.02, 0.5] ns); it is not shown to
 hold at greater depths or outside this tau range.
+
+## V4: H4 -- a graded coupling lens and time-reversal mostly stack, but are not fully independent (2026-12-26)
+
+**Question.** Baum's graded-permittivity lens (SSN 501/509/512/537)
+sharpens focus by grading the medium between the source and the
+target instead of a single abrupt interface. In this project's 1-D
+plane-wave model, that grading reduces the reflection loss at the
+aperture/skin boundary (the same mechanism as an optical anti-
+reflection coating) -- a different physical effect from V2's time-
+reversal pre-compensation, which counteracts dispersion/attenuation
+*within* the tissue. H4 asks whether these two benefits are
+independent (their gains multiply), additive-but-not-multiplicative,
+or whether combining them actually costs something.
+
+**Method.** Added an idealized lossless graded lens: 8 layers, 5 mm
+total thickness, permittivity stepped geometrically from free space
+(eps_r=1) to skin's eps_r=40, inserted between the source and the
+skin surface (`src/eit/graded_lens.py`). For each (depth, tau) in
+{3,4,5 cm} x {0.5, 0.1 ns} -- the "flat-channel" and "real-benefit"
+cases from V2 -- compared five variants at matched transmit energy:
+(A) naive, no lens; (B) naive, with lens; (C) matched-filter time-
+reversal designed against the tissue-only channel, no lens; (D) that
+SAME off-the-shelf time-reversal waveform, now propagated through
+lens+tissue (i.e. stacking both techniques without redesigning
+either); (E) matched-filter time-reversal re-derived against the FULL
+lens+tissue channel (an upper bound on what jointly optimizing both
+could buy). `peak_B/peak_A * peak_C/peak_A` is the gain predicted if
+the two effects were independent and multiplicative; `peak_D/peak_A`
+is what naive stacking actually delivers.
+
+**Result** (full sweep in `src/eit/lens_focusing_experiment.py`;
+depth had almost no effect on the ratios, so one row per tau is
+representative, here at 4 cm):
+
+| tau (ns) | lens alone | TR alone | predicted (lens x TR) | stacked (D) | re-optimized (E) | stacked FWHM ratio | re-opt FWHM ratio |
+|---|---|---|---|---|---|---|---|
+| 0.500 | 1.010 | 1.002 | 1.012 | 1.011 | 0.991 | 1.091 | 1.145 |
+| 0.100 | 1.243 | 1.210 | 1.504 | 1.401 | 1.530 | 0.910 | 1.051 |
+
+**Conclusion.** H4 is CONFIRMED, but with a real interaction, not
+clean independence. At tau=0.1 ns, the lens alone (+24.3%) and time-
+reversal alone (+21.0%) each give a genuine benefit, and naively
+stacking them (+40.1%, no redesign of either) is far from destructive
+-- but it falls short of the +50.4% the product would predict if the
+two effects were independent, a ~7% relative shortfall. Fully re-
+optimizing the matched filter against the combined lens+tissue
+channel (E) recovers most of that gap and slightly exceeds the naive
+product (+53.0%), meaning off-the-shelf stacking already captures
+~92% of the available combined benefit (1.401 vs. 1.530) without
+needing to redesign the pre-compensation for the lens. A second,
+unexpected finding: the re-optimized variant's extra peak gain comes
+at a real cost to focal width (FWHM ratio 1.051, i.e. 5% WIDER) versus
+naive stacking's FWHM ratio of 0.910 (9% narrower) -- a peak-vs-width
+tradeoff that is invisible when either technique is tested alone, and
+only appears once the matched filter is free to trade one for the
+other across the full combined channel. At tau=0.5 ns (the flat-
+channel case) the lens still gives a small, real benefit (+1.0%) from
+reducing aperture reflection even though V1/V2 found little else to
+exploit there, while time-reversal alone is negligible as already
+found in V2.
+
+**Caveats.** (1) The lens is idealized and lossless (sigma=0); a real
+graded-index material would have some loss, not modeled here. (2)
+The lens geometry (8 layers, 5 mm, geometric eps_r stepping) is one
+design choice, not itself optimized -- a different grading profile or
+thickness could change the lens-alone gain and the size of the
+interaction term. (3) "Independence" here is judged by peak-amplitude
+multiplication only; the FWHM tradeoff found in the re-optimized case
+shows a single peak-ratio metric does not capture everything relevant
+to focusing quality. (4) Inherits V2/V3's caveat that T(f) is the
+simulation's own ground truth, not a measured channel.

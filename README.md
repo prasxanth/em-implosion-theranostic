@@ -74,6 +74,21 @@ place (~10 GHz-class bandwidth) for V2's benefit to show up at all;
 pre-compensation's own marginal cost on top of that is modest. See
 `VALIDATED_KNOWLEDGE.md` V3.
 
+**V4 (confirmed, with a real interaction):** is a graded-permittivity
+coupling lens (reduces reflection loss at the aperture/skin boundary)
+independent of, additive with, or in conflict with time-reversal
+pre-compensation (which counteracts dispersion/attenuation in
+tissue)? Mostly combinable, not fully independent: at the 0.1 ns
+pulse width, stacking both techniques without redesigning either
+gives +40.1% peak field -- short of the +50.4% a naive product of
+their individual gains would predict, but far from destructive, and
+~92% of what fully re-optimizing the pre-compensation for the
+combined channel can buy. That re-optimized upper bound comes with an
+unexpected tradeoff of its own: more peak gain, but a 5% WIDER focal
+pulse than naive stacking's 9% narrower one -- a peak-vs-width
+tradeoff invisible when either technique is tested alone. See
+`VALIDATED_KNOWLEDGE.md` V4.
+
 ## Project layout
 
 - `src/eit/layered_medium.py` -- plane-wave transfer-matrix (thin-
@@ -91,6 +106,10 @@ pre-compensation's own marginal cost on top of that is modest. See
   script.
 - `src/eit/feasibility_experiment.py` -- V3's experiment script
   (crest-factor/bandwidth feasibility check on pre-compensation).
+- `src/eit/graded_lens.py` -- idealized graded-permittivity coupling
+  lens (layer-stack generator).
+- `src/eit/lens_focusing_experiment.py` -- V4's experiment script
+  (lens vs. time-reversal interaction).
 - `tests/` -- regression tests for the physics modules.
 - Research-state files: `RESEARCH_OBJECTIVE.md`, `HYPOTHESES.md`,
   `VALIDATED_KNOWLEDGE.md`, `FAILED_EXPERIMENTS.md`,

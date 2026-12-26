@@ -22,7 +22,10 @@
 4. **[H4] Graded-permittivity lens vs. time-reversal, combined or
    competing** -- add a lens stage to the model and test whether its
    benefit is independent of, additive with, or partially cancels
-   time-reversal compensation's benefit.
+   time-reversal compensation's benefit. STATUS: DONE (V4) --
+   confirmed with a real interaction: naive stacking captures ~92% of
+   the product-predicted combined gain and reveals a peak-vs-FWHM
+   tradeoff; see VALIDATED_KNOWLEDGE.md V4.
 5. **[H5] Dose-law (E*tau*sqrt(N)) self-consistency under dispersion**
    -- evaluate the dose metric on the post-propagation waveform and
    check it stays finite, monotonic and well-behaved as model
