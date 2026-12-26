@@ -38,6 +38,14 @@ not about validated clinical or biophysical results. See
 
 ## What's been found so far
 
+**Note on V2-V5 (read before citing specific numbers):** V6 found
+that the flat tissue model V2-V5 were derived against significantly
+underestimates real dispersion at the pulse widths those findings
+use. V2-V5's qualitative conclusions (time-reversal helps, a lens
+interacts with it, the dose law composes sensibly) are not
+overturned, but their specific numbers are provisional until rerun
+under the Debye model in V6 -- see that entry and backlog item H7.
+
 **V1 (confirmed, with a surprise):** does a layered skin/fat/muscle
 stack measurably attenuate and disperse a nanosecond pulse with
 depth? Attenuation: yes, strongly -- peak field drops to ~3.8% of the
@@ -101,6 +109,25 @@ this simulation's internal consistency, not a biological claim (BeN
 2's actual bioeffect-scaling content is assumed, not re-tested here).
 See `VALIDATED_KNOWLEDGE.md` V5.
 
+**V6 (resolved, with a significant revision -- read this before
+trusting V2-V5's numbers):** every prior entry flagged the same
+caveat -- tissue dielectric properties were treated as frequency-
+independent. V6 replaces that with a single-pole Debye-relaxation
+tissue model (the real, water-dominated dispersion tissue has around
+~20 GHz) and reruns V1's comparison across all of V1-V5's pulse
+widths. Result: V1's "dispersion weaker than expected" finding holds
+only loosely at the original 0.5 ns pulse (and even there the flat
+model understated broadening 2-5x) -- but at the SHORTER pulse widths
+V2-V5's actual findings depend on (tau=0.02-0.1 ns), dispersion is
+dominant, not weak: FWHM broadening reaches 2.7-3.1x at 0.1 ns and
+12-14.5x at 0.02 ns, versus a few percent under the flat model. This
+does not refute time-reversal's existence as a useful technique, but
+it does mean V2-V5's specific numbers were derived against a channel
+that significantly underestimates real dispersion exactly where those
+findings live, and should be treated as provisional until rerun
+under this model (tracked as backlog item H7). See
+`VALIDATED_KNOWLEDGE.md` V6.
+
 ## Project layout
 
 - `src/eit/layered_medium.py` -- plane-wave transfer-matrix (thin-
@@ -124,6 +151,10 @@ See `VALIDATED_KNOWLEDGE.md` V5.
   (lens vs. time-reversal interaction).
 - `src/eit/dose_law_experiment.py` -- V5's experiment script
   (dose-metric self-consistency and pulse-count reduction).
+- `src/eit/debye_tissue.py` -- single-pole Debye-relaxation tissue
+  model, replacing the flat (eps_r, sigma) approximation.
+- `src/eit/debye_dispersion_experiment.py` -- V6's experiment script
+  (reruns V1's comparison under the Debye tissue model).
 - `tests/` -- regression tests for the physics modules.
 - Research-state files: `RESEARCH_OBJECTIVE.md`, `HYPOTHESES.md`,
   `VALIDATED_KNOWLEDGE.md`, `FAILED_EXPERIMENTS.md`,

@@ -32,3 +32,15 @@
    parameters vary. STATUS: DONE (V5) -- confirmed finite/monotonic
    everywhere swept, and quantifies V2/V4's gains as a ~2.3x pulse-
    count reduction for the same dose; see VALIDATED_KNOWLEDGE.md V5.
+6. **[H6] Does V1's "dispersion weaker than expected" finding survive
+   a frequency-dependent (Debye) tissue model?** STATUS: DONE (V6) --
+   RESOLVED with a significant revision: holds only loosely at the
+   original 0.5 ns pulse, breaks down at the shorter widths V2-V5
+   used (dispersion becomes dominant there, not weak); see
+   VALIDATED_KNOWLEDGE.md V6.
+7. **[H7] Rerun V2-V5 (time-reversal, feasibility, lens, dose) under
+   the Debye tissue model** -- V6 showed the flat-tissue channel V2-V5
+   were derived against significantly underestimates real dispersion
+   at the pulse widths those findings use. Their specific numbers are
+   provisional until rederived against `debye_tissue.py`. Not yet
+   started.

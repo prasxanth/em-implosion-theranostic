@@ -37,3 +37,13 @@
   pulse-count reduction for the same target dose -- model-consistency
   only, not a biological claim -- see `VALIDATED_KNOWLEDGE.md` V5.
   All five hypotheses (H1-H5) are now resolved.
+- V6: replaced the frequency-independent tissue approximation (the
+  standing caveat on every prior entry) with a single-pole Debye-
+  relaxation tissue model, validated against known Debye limits, and
+  reran V1's comparison under it across all of V1-V5's pulse widths.
+  Found dispersion is much stronger than the flat model implied,
+  specifically at the shorter pulse widths V2-V5's findings depend
+  on (2.7-14.5x FWHM broadening vs. a few percent) -- V2-V5's
+  specific numbers are now provisional pending a rerun under this
+  model, tracked as new backlog item H7 -- see
+  `VALIDATED_KNOWLEDGE.md` V6.

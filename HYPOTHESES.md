@@ -50,3 +50,26 @@ dispersion this project's model introduces
 
 A model-consistency check only, not a biological claim -- see
 `RESEARCH_OBJECTIVE.md`'s scope note.
+
+## H6 (RESOLVED, with a significant revision): V1's attenuation/
+dispersion finding (attenuation dominates, pulse broadening weaker
+than expected at ~0.5 ns) still holds once the frequency-independent
+tissue approximation (constant eps_r, sigma) used throughout V1-V5 is
+replaced with a frequency-dependent (Debye-relaxation) tissue model
+
+Holds only approximately at the original 0.5 ns pulse width (and even
+there the flat model understated broadening by 2-5x); does NOT hold
+at the shorter pulse widths V2-V5 actually used, where dispersion
+becomes dominant (2.7-14.5x broadening), not weak. See
+VALIDATED_KNOWLEDGE.md V6. This means V2-V5's specific numbers are
+provisional pending a rerun under this model -- see EXPERIMENT_BACKLOG.md
+item 7 (H7).
+
+Every prior entry (V1-V5) flagged the same standing caveat: tissue
+dielectric properties were treated as frequency-independent, a known
+simplification over real tissue spectra. This checks whether that
+simplification changed V1's qualitative conclusion, particularly at
+the shorter pulse widths (tau=0.02-0.1 ns, i.e. content up into the
+tens-of-GHz range) where V2-V5 found their effects, since a real
+tissue dispersion (the water-dominated "gamma dispersion", relaxing
+around ~20 GHz) sits inside exactly that band.

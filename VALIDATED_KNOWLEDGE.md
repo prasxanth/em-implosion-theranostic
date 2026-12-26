@@ -329,3 +329,93 @@ physical units -- the ratios are meaningful, the absolute dose values
 are not. (3) Inherits V1-V4's caveats (frequency-independent tissue
 properties, idealized lossless lens, T(f) as simulation ground
 truth).
+
+## V6: H6 -- replacing the flat tissue approximation with a Debye-relaxation model reveals dispersion is much stronger than V1-V5 assumed, specifically at the pulse widths those findings depend on (2026-12-26)
+
+**Question.** Every prior entry (V1-V5) flagged the same standing
+caveat: tissue dielectric properties (eps_r, sigma) were treated as
+frequency-independent. Real tissue has a well-characterized
+dispersive feature in this exact band -- the water-dominated "gamma
+dispersion", a single-pole Debye relaxation around ~20 GHz (Gabriel,
+Lau & Gabriel 1996) -- which the flat model cannot represent by
+construction. H6 asks whether V1's "attenuation dominates, dispersion
+weaker than expected" finding survives once this dispersion is put
+back into the model, especially at the shorter pulse widths
+(tau=0.02-0.1 ns, i.e. content reaching into the tens of GHz) that
+V2-V5's actual findings depend on.
+
+**Method.** Built `src/eit/debye_tissue.py`: a single-pole Debye
+model per tissue (skin, fat, muscle), eps_complex(f) = eps_inf +
+delta_eps/(1+j*omega*tau) (plus the same frequency-independent ionic
+conductivity term V1-V5 used), with eps_static set equal to V1-V5's
+old constant eps_r values (continuity at low frequency, where the
+flat approximation was always closest to correct), eps_inf=4.0 (3.0
+for fat, lower water content) as a literature-typical high-frequency
+limit, and tau=7.0 ps (bulk water's Debye relaxation time at body
+temperature, Grant et al.) -- a representative single-pole
+approximation to the dominant tissue dispersion in this band, not a
+first-principles fit to Gabriel et al.'s full 4-Cole-Cole tables
+(see Caveats). Validated against known Debye limits before use: low-
+frequency eps_r recovers eps_static, high-frequency eps_r recovers
+eps_inf, dielectric loss -Im(eps) peaks exactly at the relaxation
+frequency, and the model's (eps_r(f), sigma(f)) decomposition round-
+trips exactly through `layered_medium.py`'s own (already-validated)
+complex-permittivity function (5/5 tests in
+`tests/test_debye_tissue.py`, all passing). Then reran V1's exact
+comparison (peak field and FWHM at depth, relative to the launched
+pulse) in `src/eit/debye_dispersion_experiment.py`, across ALL of
+V1-V5's pulse widths (0.5 ns through 0.02 ns), not just V1's original
+0.5 ns.
+
+**Result.** At V1's original 0.5 ns pulse width, the picture is
+similar in kind but not in degree: peak field still drops sharply
+with depth (to ~3.2% at 6 cm, close to V1's original ~3.8%), but FWHM
+broadening is now 6.5-10.5% across 2-6 cm depth -- 2-5x more than
+V1's original ~2-4%, though still modest relative to the attenuation.
+At the shorter pulse widths V2-V5's findings actually depend on, the
+picture changes qualitatively, not just quantitatively:
+
+| tau (ns) | FWHM ratio at 4cm | FWHM ratio at 6cm |
+|---|---|---|
+| 0.500 | 1.085 | 1.105 |
+| 0.200 | 1.662 | 1.776 |
+| 0.100 | 2.727 | 3.106 |
+| 0.050 | 5.014 | 5.959 |
+| 0.020 | 12.034 | 14.542 |
+
+At tau=0.1 ns -- the exact pulse width V2's "double win" and V3's
+feasibility bound were derived from -- the pulse now broadens to
+2.7-3.1x its launched width by depth, not the few-percent effect the
+flat model implied. At tau=0.02 ns, the broadening reaches 12-14.5x:
+severe, qualitatively different dispersion, not a minor correction.
+
+**Conclusion.** H6 is RESOLVED, with a significant revision to V1's
+original characterization: "dispersion is weaker than expected"
+holds only approximately at the specific 0.5 ns pulse width V1 itself
+tested (and even there, the flat model understated it by 2-5x), and
+does NOT extend to the shorter pulse widths that V2 (time-reversal),
+V3 (its feasibility bound), and V4 (the lens interaction) actually
+used -- there, a realistic tissue dispersion is dominant, not weak.
+This does not refute the EXISTENCE of a time-reversal benefit (a
+channel with real, strong dispersion is if anything a more natural
+candidate for pre-compensation to correct, not less), but it does
+mean V2-V5's specific numbers (the +21% peak/-11% FWHM double win at
+0.1 ns, the 7-10% pulser feasibility cost, the lens interaction
+terms, and the ~2.3x pulse-count reduction) were all derived against
+a channel model that significantly underestimates the real dispersion
+in exactly the band those findings live in. They should be treated as
+provisional pending a rerun under this Debye model -- tracked as a
+new backlog item, not silently carried forward as still-valid numbers.
+
+**Caveats.** (1) This is a single-pole Debye approximation to the
+dominant gamma dispersion, not Gabriel et al.'s full 4-Cole-Cole fit
+(which includes additional alpha/beta dispersion poles at lower
+frequencies and a more careful parameterization per tissue type) --
+a real improvement on V1-V5's flat approximation, but still not that
+full multi-pole model. (2) eps_inf, tau, and the low-frequency
+eps_static/sigma_static values are representative/literature-typical
+choices for continuity with V1-V5, not fit to a specific published
+tissue dataset. (3) Only V1's comparison (naive peak/FWHM at depth)
+was rerun here; V2-V5's own experiments (time-reversal,
+feasibility, lens, dose) have NOT yet been rerun under this model --
+see the new backlog item.
