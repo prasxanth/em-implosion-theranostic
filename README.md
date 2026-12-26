@@ -63,6 +63,17 @@ compression instead (up to 27% narrower, but a real amplitude cost)
 -- a genuinely different design tradeoff, not just a worse version of
 matched filtering. See `VALIDATED_KNOWLEDGE.md` V2.
 
+**V3 (confirmed):** does the pre-compensation found in V2 demand an
+unrealistic amount of peak voltage or bandwidth from a real solid-
+state pulser, at matched transmit energy? No, not where the benefit
+is real: at the 0.1 ns pulse width, matched-filter time-reversal needs
+only ~7-10% more peak voltage and ~3% more bandwidth than the naive
+pulse already requires to buy its double win. The actual feasibility
+constraint is that this pulse width has to be short in the first
+place (~10 GHz-class bandwidth) for V2's benefit to show up at all;
+pre-compensation's own marginal cost on top of that is modest. See
+`VALIDATED_KNOWLEDGE.md` V3.
+
 ## Project layout
 
 - `src/eit/layered_medium.py` -- plane-wave transfer-matrix (thin-
@@ -78,6 +89,8 @@ matched filtering. See `VALIDATED_KNOWLEDGE.md` V2.
   inverse pre-compensation filters.
 - `src/eit/time_reversal_focusing_experiment.py` -- V2's experiment
   script.
+- `src/eit/feasibility_experiment.py` -- V3's experiment script
+  (crest-factor/bandwidth feasibility check on pre-compensation).
 - `tests/` -- regression tests for the physics modules.
 - Research-state files: `RESEARCH_OBJECTIVE.md`, `HYPOTHESES.md`,
   `VALIDATED_KNOWLEDGE.md`, `FAILED_EXPERIMENTS.md`,

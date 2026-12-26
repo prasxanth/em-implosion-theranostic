@@ -15,3 +15,10 @@
   confirmed, conditional on pulse width -- a real double win (peak
   field + focal width) at 0.1 ns, negligible at the original 0.5 ns
   pulse -- see `VALIDATED_KNOWLEDGE.md` V2.
+
+## 2026-12-25
+- V3: checked whether pre-compensation demands unrealistic peak
+  voltage or bandwidth from a real pulser, at matched transmit
+  energy. Confirmed modest incremental cost (7-10% peak voltage, ~3%
+  bandwidth) where V2's benefit is real -- see
+  `VALIDATED_KNOWLEDGE.md` V3.

@@ -16,6 +16,9 @@
    quantify how the required pre-compensation waveform's bandwidth
    and peak-to-average ratio scale with target depth, and identify
    where it would exceed a realistic solid-state pulser's capability.
+   STATUS: DONE (V3) -- confirmed for matched-filter time-reversal:
+   modest extra cost (7-10% peak voltage, ~3% bandwidth) where V2's
+   benefit is real; see VALIDATED_KNOWLEDGE.md V3.
 4. **[H4] Graded-permittivity lens vs. time-reversal, combined or
    competing** -- add a lens stage to the model and test whether its
    benefit is independent of, additive with, or partially cancels

@@ -121,3 +121,70 @@ itself is realizable by an actual solid-state pulser (bandwidth,
 peak-to-average ratio) -- that is H3's question, not yet answered.
 (3) Tissue dielectric values are the same frequency-independent
 approximations flagged as a caveat in V1.
+
+## V3: H3 -- pre-compensation's extra demand on a real pulser is modest where the benefit is real (2026-12-25)
+
+**Question.** V2 found matched-filter time-reversal gives a real
+double win at tau=0.1 ns, but only checked that transmit ENERGY is
+matched to the naive pulse. A real solid-state pulser (avalanche
+transistor stack, SRD sharpener, photoconductive switch) is typically
+limited by PEAK VOLTAGE and RISE TIME/bandwidth, not total energy --
+two waveforms can carry identical energy while demanding very
+different peaks or switching speeds. H3 asks whether the matched-
+filter or Wiener transmit waveform needs an unrealistic amount of
+either, relative to the naive pulse, at the depths/pulse-widths where
+V2 found a benefit.
+
+**Method.** For every (depth, tau) combination already tested in V2,
+computed for the naive, matched-filter, and Wiener transmit waveforms
+(all still matched to the same transmit energy): (1) crest factor
+(time-domain peak / RMS, a direct proxy for required peak voltage at
+fixed energy), (2) occupied bandwidth (frequency containing 99% of
+transmit spectral energy, a proxy for required pulser rise time), and
+(3) for Wiener only, the largest per-frequency gain the filter applies
+relative to the naive spectrum at that frequency (matched-filter needs
+no such check since |conj(T)|=|T|<=1 bounds it by construction --
+see V2's methodology note).
+
+**Result** (full sweep in `src/eit/feasibility_experiment.py`; ratios
+are pre-compensated/naive). At tau=0.1 ns -- where V2's double win is
+real -- across all three depths (3/4/5 cm):
+
+| depth (cm) | mf crest ratio | mf BW ratio | Wiener crest ratio | Wiener BW ratio | Wiener max gain |
+|---|---|---|---|---|---|
+| 3 | 1.072 | 1.026 | 1.026 | 0.949 | 1.309 |
+| 4 | 1.083 | 1.026 | 1.032 | 0.949 | 1.309 |
+| 5 | 1.095 | 1.026 | 1.038 | 0.949 | 1.308 |
+
+Matched-filter time-reversal needs only 7-10% more peak voltage and
+~3% more bandwidth than the naive pulse to buy V2's +21% peak / -11%
+FWHM double win -- a modest, not prohibitive, incremental cost.
+Wiener's own crest-factor and bandwidth costs are similarly modest at
+this tau; its per-frequency gain never exceeds ~1.31x here. At longer
+pulse widths (tau=0.5 ns, 0.3 ns) where V2 already found negligible
+benefit, Wiener's required gain grows much larger (2.4-2.6x) -- but
+this is moot, since there is no benefit there to justify paying for it.
+
+**Conclusion.** H3 is CONFIRMED (for matched-filter time-reversal, in
+this model): the real feasibility bottleneck is not pre-compensation's
+marginal cost, which is modest everywhere tested -- it is that V2's
+benefit only shows up once the pulse is already short enough (tau~0.1
+ns, implying ~10 GHz-class bandwidth) to sample this channel's
+frequency-dependent loss in the first place. That pulse width is at
+the edge of, but within, what photoconductive-switch or SRD-sharpened
+solid-state pulsers can produce; pre-compensation does not demand
+materially more than that pulser already needs to supply. Wiener
+deconvolution is a less settled case: its gain requirement stays
+modest at the one tau where it was checked for this purpose, but grows
+sharply outside the depth/tau window tested here, so a feasibility
+claim for Wiener should not be generalized beyond what was swept.
+
+**Caveats.** (1) Crest factor and occupied bandwidth are proxies, not
+an actual pulser circuit model -- they say nothing about how a
+specific transistor or switch topology would realize these waveforms,
+only about the relative demand versus the already-assumed-feasible
+naive pulse. (2) This still inherits V2's caveat (1): T(f) is the
+simulation's own ground truth, not a measured channel. (3) The
+"modest cost" conclusion is scoped to the depth/tau combinations
+actually swept (3-5 cm, tau in [0.02, 0.5] ns); it is not shown to
+hold at greater depths or outside this tau range.
