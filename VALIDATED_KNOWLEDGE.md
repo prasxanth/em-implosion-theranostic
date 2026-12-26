@@ -259,3 +259,73 @@ multiplication only; the FWHM tradeoff found in the re-optimized case
 shows a single peak-ratio metric does not capture everything relevant
 to focusing quality. (4) Inherits V2/V3's caveat that T(f) is the
 simulation's own ground truth, not a measured channel.
+
+## V5: H5 -- the E*tau*sqrt(N) dose-law metric stays well-behaved under this model's attenuation, and quantifies V2/V4's pulse-count payoff (2026-12-26)
+
+**Question.** Baum's BeN 2 dose-scaling law (bioeffects scale with
+E*tau and sqrt(N) for N identical pulses) is empirical content about
+real tissue, not re-tested here. H5 instead asks a narrower model-
+consistency question: if the dose metric D = peak_field * tau *
+sqrt(N) is evaluated on the waveform that actually ARRIVES at depth
+(via this project's own attenuation/dispersion model), rather than on
+the launched waveform, does it stay finite, positive, and behave
+monotonically the way a dose law should -- and does it connect
+sensibly to V2's and V4's delivered-field gains?
+
+**Method.** `src/eit/dose_law_experiment.py`: (1) swept depth in
+{2,3,4,5,6 cm}, tau in {0.5, 0.1 ns}, N in {1,4,16,64}, computing D
+from the post-propagation Hilbert-envelope peak field at each point,
+checking finiteness/positivity everywhere, strict monotonic decrease
+in depth (fixed tau, N=1), and strict monotonic increase in N (fixed
+depth, tau); (2) picked a target dose equal to the naive single-pulse
+(N=1) dose at 4 cm/0.1 ns, then computed N_required =
+(D_target/(peak_field*tau))^2 for the naive, time-reversal-only
+(V2), lens-only (V4), and lens+time-reversal-combined (V4) delivered
+peak fields, to make concrete how much V2/V4's peak-field gains
+translate into fewer pulses needed for the same dose.
+
+**Result.** All 40 (depth x tau x N) points in the sweep were finite
+and positive. Depth monotonicity held exactly (dose strictly
+decreases with depth at both tau values, consistent with V1's
+attenuation-dominates finding) and N monotonicity held exactly (dose
+strictly increases with N at both tau values, as the sqrt(N) factor
+requires). At 4 cm/0.1 ns, required pulse count to reach the naive
+N=1 target dose:
+
+| delivery | peak field ratio vs. naive | N required |
+|---|---|---|
+| naive | 1.000 | 1.000 |
+| time-reversal only (V2) | 1.210 | 0.683 |
+| lens only (V4) | 1.243 | 0.647 |
+| lens + time-reversal combined (V4) | 1.530 | 0.427 |
+
+Each N_required matches 1/peak_ratio^2 exactly (e.g. 1/1.53^2=0.427),
+confirming the dose metric composes with V2/V4's delivered-field
+gains exactly as the sqrt(N) scaling predicts, with no numerical
+surprises introduced by folding in this model's channel.
+
+**Conclusion.** H5 is CONFIRMED, as a model-consistency result: the
+dose metric remains finite, positive, and monotonic in both depth and
+N once evaluated on the post-propagation (delivered) field rather
+than the launched field, across every depth/tau/N combination swept.
+It also gives V2's and V4's earlier peak-field findings a concrete,
+practically legible translation: the combined lens+time-reversal
+delivery found in V4 would need only ~43% as many pulses as a naive
+delivery to reach the same dose target at this depth/pulse-width --
+i.e., roughly 2.3x fewer pulses, which (if BeN 2's own bioeffect-
+scaling content holds, an assumption carried over from Baum's notes,
+not re-derived here) could matter for cumulative dose/safety margins
+in a real device. This is explicitly a statement about this
+simulation's internal consistency and composition, not a biological
+claim -- see Caveats.
+
+**Caveats.** (1) This is NOT a test or validation of BeN 2's actual
+biological content (that bioeffects really do scale with E*tau and
+sqrt(N) in tissue) -- that is assumed, not checked, here; only the
+metric's mathematical behavior under this project's own channel model
+is checked. (2) "Peak field" is this project's own simulated,
+relative-unit field, not a calibrated absolute field strength in
+physical units -- the ratios are meaningful, the absolute dose values
+are not. (3) Inherits V1-V4's caveats (frequency-independent tissue
+properties, idealized lossless lens, T(f) as simulation ground
+truth).

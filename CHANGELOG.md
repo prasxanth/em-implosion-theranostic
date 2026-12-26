@@ -30,3 +30,10 @@
   stacking of both techniques captures ~92% of the product-predicted
   combined gain and reveals a peak-vs-FWHM tradeoff invisible when
   either technique is tested alone -- see `VALIDATED_KNOWLEDGE.md` V4.
+- V5: checked whether the E*tau*sqrt(N) dose-scaling law stays
+  finite/monotonic under this model's attenuation, evaluated on the
+  delivered (post-propagation) field. Confirmed across the full
+  depth/tau/N sweep, and quantified V2/V4's gains as a ~2.3x
+  pulse-count reduction for the same target dose -- model-consistency
+  only, not a biological claim -- see `VALIDATED_KNOWLEDGE.md` V5.
+  All five hypotheses (H1-H5) are now resolved.

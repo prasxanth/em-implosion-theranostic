@@ -29,4 +29,6 @@
 5. **[H5] Dose-law (E*tau*sqrt(N)) self-consistency under dispersion**
    -- evaluate the dose metric on the post-propagation waveform and
    check it stays finite, monotonic and well-behaved as model
-   parameters vary.
+   parameters vary. STATUS: DONE (V5) -- confirmed finite/monotonic
+   everywhere swept, and quantifies V2/V4's gains as a ~2.3x pulse-
+   count reduction for the same dose; see VALIDATED_KNOWLEDGE.md V5.

@@ -89,6 +89,18 @@ pulse than naive stacking's 9% narrower one -- a peak-vs-width
 tradeoff invisible when either technique is tested alone. See
 `VALIDATED_KNOWLEDGE.md` V4.
 
+**V5 (confirmed, model-consistency only):** does the E*tau*sqrt(N)
+dose-scaling law (Baum's BeN 2) stay finite, positive, and monotonic
+when evaluated on the waveform actually delivered at depth, under
+this model's attenuation? Yes, across every depth/tau/N combination
+swept, with no numerical surprises. It also gives V2's and V4's peak-
+field gains a concrete translation: the combined lens+time-reversal
+delivery from V4 needs only ~43% as many pulses (~2.3x fewer) as a
+naive delivery to reach the same target dose -- a statement about
+this simulation's internal consistency, not a biological claim (BeN
+2's actual bioeffect-scaling content is assumed, not re-tested here).
+See `VALIDATED_KNOWLEDGE.md` V5.
+
 ## Project layout
 
 - `src/eit/layered_medium.py` -- plane-wave transfer-matrix (thin-
@@ -110,6 +122,8 @@ tradeoff invisible when either technique is tested alone. See
   lens (layer-stack generator).
 - `src/eit/lens_focusing_experiment.py` -- V4's experiment script
   (lens vs. time-reversal interaction).
+- `src/eit/dose_law_experiment.py` -- V5's experiment script
+  (dose-metric self-consistency and pulse-count reduction).
 - `tests/` -- regression tests for the physics modules.
 - Research-state files: `RESEARCH_OBJECTIVE.md`, `HYPOTHESES.md`,
   `VALIDATED_KNOWLEDGE.md`, `FAILED_EXPERIMENTS.md`,
