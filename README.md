@@ -38,13 +38,19 @@ not about validated clinical or biophysical results. See
 
 ## What's been found so far
 
-**Note on V2-V5 (read before citing specific numbers):** V6 found
-that the flat tissue model V2-V5 were derived against significantly
-underestimates real dispersion at the pulse widths those findings
-use. V2-V5's qualitative conclusions (time-reversal helps, a lens
-interacts with it, the dose law composes sensibly) are not
-overturned, but their specific numbers are provisional until rerun
-under the Debye model in V6 -- see that entry and backlog item H7.
+**Note on V2-V5 (read before citing specific numbers):** V2-V5 below
+were derived against a flat (frequency-independent) tissue
+approximation. V6 found that approximation significantly
+underestimates real dispersion at the pulse widths V2-V5 used, and V7
+reran all four under a more realistic Debye-relaxation tissue model.
+**V7's numbers supersede V2-V5's for any specific quantitative
+claim** -- V2-V5 are kept below for the project's narrative history,
+but see V7 (after V6) for what to actually cite. The short version:
+time-reversal's benefit is real and much LARGER under the realistic
+channel, but the "double win" (simultaneous peak+width improvement)
+does not survive, and the lens's own isolated benefit becomes
+negligible-to-slightly-negative at the pulse widths where real
+dispersion dominates.
 
 **V1 (confirmed, with a surprise):** does a layered skin/fat/muscle
 stack measurably attenuate and disperse a nanosecond pulse with
@@ -128,6 +134,28 @@ findings live, and should be treated as provisional until rerun
 under this model (tracked as backlog item H7). See
 `VALIDATED_KNOWLEDGE.md` V6.
 
+**V7 (resolved -- the numbers to actually cite):** reran V2, V3, V4,
+and V5 under V6's Debye tissue model, with the same comparisons and
+methodology as the originals. Time-reversal's benefit is much LARGER
+under the real channel (2.1x peak gain at 0.1 ns/4cm, vs. the flat
+model's 1.21x; up to ~20x at the shortest pulse width tested) --
+exactly what V6 predicted, since there is now much more real
+dispersion to correct. But V2's "double win" does not survive: under
+real dispersion, matched-filter time-reversal's FWHM is now reliably
+WORSE (wider), not better -- a genuine peak-vs-width tradeoff, not a
+free lunch. The pulser feasibility picture (V3) actually improves at
+short pulse widths (less peak voltage and bandwidth needed, not
+more) -- though this may partly reflect the filter correctly giving
+up on frequencies the channel has already attenuated past useful
+recovery, not a pure efficiency gain. The lens's own isolated benefit
+(V4), substantial under the flat model, becomes negligible-to-
+slightly-negative at the pulse widths where real dispersion
+dominates, so there is little left for it to interact with there.
+And the dose/pulse-count reduction (V5) from time-reversal alone is
+much larger under the real channel (~4.4x fewer pulses vs. ~1.46x),
+while the lens's own contribution turns negligible-to-negative. See
+`VALIDATED_KNOWLEDGE.md` V7 for the full comparison tables.
+
 ## Project layout
 
 - `src/eit/layered_medium.py` -- plane-wave transfer-matrix (thin-
@@ -155,6 +183,8 @@ under this model (tracked as backlog item H7). See
   model, replacing the flat (eps_r, sigma) approximation.
 - `src/eit/debye_dispersion_experiment.py` -- V6's experiment script
   (reruns V1's comparison under the Debye tissue model).
+- `src/eit/debye_rerun_experiment.py` -- V7's experiment script
+  (reruns V2-V5's comparisons under the Debye tissue model).
 - `tests/` -- regression tests for the physics modules.
 - Research-state files: `RESEARCH_OBJECTIVE.md`, `HYPOTHESES.md`,
   `VALIDATED_KNOWLEDGE.md`, `FAILED_EXPERIMENTS.md`,

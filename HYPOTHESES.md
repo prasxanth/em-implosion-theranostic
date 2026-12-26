@@ -65,6 +65,22 @@ VALIDATED_KNOWLEDGE.md V6. This means V2-V5's specific numbers are
 provisional pending a rerun under this model -- see EXPERIMENT_BACKLOG.md
 item 7 (H7).
 
+## H7 (RESOLVED): V2-V5's findings (time-reversal benefit, its
+feasibility bound, the lens interaction, and the dose/pulse-count
+reduction), rerun under the Debye tissue model from V6 instead of the
+flat approximation they were originally derived against, still hold
+in direction but not in magnitude or in every qualitative framing
+
+Time-reversal's benefit is much LARGER under the real channel (up to
+~20x peak gain at the shortest pulse width tested, vs ~1.2x under the
+flat model), but V2's "double win" (simultaneous peak AND FWHM
+improvement) does not survive -- it is now a pure peak-vs-width
+tradeoff. The lens's own isolated benefit, substantial under the flat
+model, becomes negligible-to-slightly-negative at the pulse widths
+where real dispersion dominates. See VALIDATED_KNOWLEDGE.md V7 for
+the full comparison; V7's numbers supersede V2-V5's for any specific
+quantitative claim.
+
 Every prior entry (V1-V5) flagged the same standing caveat: tissue
 dielectric properties were treated as frequency-independent, a known
 simplification over real tissue spectra. This checks whether that

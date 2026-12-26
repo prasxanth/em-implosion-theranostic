@@ -47,3 +47,14 @@
   specific numbers are now provisional pending a rerun under this
   model, tracked as new backlog item H7 -- see
   `VALIDATED_KNOWLEDGE.md` V6.
+- V7: reran V2 (time-reversal), V3 (feasibility), V4 (lens
+  interaction), and V5 (dose/pulse-count) under V6's Debye tissue
+  model, same comparisons/methodology as the originals. Time-
+  reversal's benefit is much larger under the real channel (2.1x
+  peak gain at 0.1 ns/4cm vs. the flat model's 1.21x), but the
+  "double win" does not survive (now a pure peak-vs-width tradeoff),
+  and the lens's own isolated benefit becomes negligible-to-negative
+  at the pulse widths where real dispersion dominates. V7's numbers
+  supersede V2-V5's original ones for any specific quantitative
+  claim -- see `VALIDATED_KNOWLEDGE.md` V7. H1-H7 are now all
+  resolved.

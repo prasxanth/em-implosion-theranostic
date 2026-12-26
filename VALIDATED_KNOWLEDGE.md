@@ -419,3 +419,93 @@ tissue dataset. (3) Only V1's comparison (naive peak/FWHM at depth)
 was rerun here; V2-V5's own experiments (time-reversal,
 feasibility, lens, dose) have NOT yet been rerun under this model --
 see the new backlog item.
+
+## V7: H7 -- rerunning V2-V5 under the Debye tissue model substantially revises their numbers, and overturns V2's "double win" and V4's lens-benefit framing (2026-12-26)
+
+**Question.** V6 found the flat tissue model V2-V5 were built on
+understates real dispersion by a large margin at the pulse widths
+those entries used. H7 reruns V2 (time-reversal), V3 (its feasibility
+bound), V4 (lens interaction), and V5 (dose/pulse-count), with the
+SAME comparisons and methodology as the originals, substituting only
+the Debye-relaxation channel from V6, in
+`src/eit/debye_rerun_experiment.py`.
+
+**V2 rerun (time-reversal).** At tau=0.1 ns/4 cm, matched-filter time
+reversal now gives a peak gain of **2.10x** (vs. the flat model's
+1.21x) -- much larger, because there is now much more real dispersion
+to correct, exactly as V6 predicted. At tau=0.02 ns the gain reaches
+14-22x across 3-5 cm: a real pulse-compression effect (a badly
+smeared naive pulse's energy recompressed into a tight peak), not a
+numerical artifact. But the flat model's "double win" does NOT
+survive: matched-filter FWHM is now reliably WORSE than naive (1.40-
+1.67x WIDER at tau=0.1-0.02 ns), not narrower. Wiener deconvolution
+shows the opposite extreme -- peak ratios as low as 0.31 (a real
+amplitude cost) in exchange for FWHM as narrow as 0.55-0.65x. Under
+real dispersion, these two strategies trade peak for width even more
+sharply than the flat model suggested; neither gives both for free.
+
+**V3 rerun (feasibility).** The direction flips at short pulse
+widths: matched-filter's transmit waveform now needs LESS peak
+voltage (crest ratio as low as 0.31-0.73 at tau=0.02-0.1 ns, vs. the
+flat model's modest 1.07-1.10 increase) and LESS bandwidth (as low as
+0.09-0.51x naive). This is because conj(T) now suppresses the high
+frequencies the Debye relaxation already attenuates heavily (|T|<<1
+there), so the matched filter asks for less at those frequencies, not
+more. This is a more favorable feasibility picture in one sense, but
+see Caveats: it may also mean the filter is giving up on correcting
+those frequencies rather than genuinely needing less from the pulser.
+
+**V4 rerun (lens interaction).** The lens's own isolated benefit --
+strong (+24%) under the flat model at tau=0.1 ns -- is now negligible
+to slightly negative (0.93-1.00x) at that same pulse width under the
+Debye model, while time-reversal's own gain dominates (1.84-2.32x).
+Stacking the two no longer shows meaningful additional benefit from
+the lens on top of time-reversal; the "combinable, ~92% of predicted"
+framing from V4's original run is superseded here -- there is little
+lens benefit left to interact with once real dispersion is modeled.
+FWHM for both the stacked and re-optimized cases is now reliably
+worse (1.44-1.52x), consistent with V2 rerun's finding.
+
+**V5 rerun (dose/pulse-count).** At the same depth=4cm/tau=0.1ns
+benchmark point: naive N_required=1.000, time-reversal alone=**0.226**
+(a ~4.4x pulse-count reduction, much larger than the flat model's
+1.46x), lens alone=1.097 (slightly WORSE than naive -- needs MORE
+pulses, not fewer), lens+time-reversal combined=0.233 (statistically
+indistinguishable from time-reversal alone; the lens adds nothing
+measurable on top of it here).
+
+**Conclusion.** H7 is RESOLVED: V2-V5's qualitative existence claims
+(time-reversal helps; the dose law composes correctly) survive and
+if anything strengthen under the more realistic channel, but several
+specific numbers and a few qualitative framings do NOT survive
+unchanged: (1) V2's "double win" (simultaneous peak AND FWHM
+improvement) does not hold under real dispersion -- it is a genuine
+peak-vs-width tradeoff; (2) V3's feasibility conclusion flips from "a
+modest extra cost" to "no extra cost, possibly less" at short pulse
+widths, for a different reason than hoped (reduced correction demand
+at frequencies the channel already attenuates hard, not genuine
+efficiency); (3) V4's lens benefit, substantial under the flat model,
+becomes negligible-to-slightly-negative at the short pulse widths
+where real dispersion dominates, so the lens-vs-time-reversal
+"interaction" question is largely moot in that regime -- there is
+little lens benefit left for time-reversal to interact with; (4) V5's
+pulse-count reduction from time-reversal alone is much larger (~4.4x
+vs ~1.46x) under the realistic model, while the lens's own
+contribution turns negligible-to-negative. The project's publishable
+numbers should cite this entry (V7), not V2-V5's original flat-model
+figures, for any specific quantitative claim.
+
+**Caveats.** (1) Inherits V6's own caveats (single-pole Debye
+approximation, not a full multi-pole fit to a specific published
+tissue dataset; representative, not patient-specific, parameters).
+(2) The "reduced feasibility cost" finding in the V3 rerun should not
+be read as an unambiguous win: it may partly reflect the matched
+filter correctly declining to chase frequencies the channel has
+already attenuated past useful recovery, which is a different
+(weaker) claim than "the pulser needs less." (3) The lens model
+itself (idealized, lossless, one fixed 8-layer/5mm geometric design)
+was not redesigned or re-optimized for the Debye channel's different
+frequency response -- a lens retuned for this channel might behave
+differently than the same lens geometry simply re-evaluated under it.
+(4) This rerun used the same depth/tau grid as the originals; it does
+not establish how these revised numbers extrapolate beyond that grid.

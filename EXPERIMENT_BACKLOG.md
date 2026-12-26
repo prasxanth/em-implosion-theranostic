@@ -42,5 +42,10 @@
    the Debye tissue model** -- V6 showed the flat-tissue channel V2-V5
    were derived against significantly underestimates real dispersion
    at the pulse widths those findings use. Their specific numbers are
-   provisional until rederived against `debye_tissue.py`. Not yet
-   started.
+   provisional until rederived against `debye_tissue.py`. STATUS:
+   DONE (V7) -- RESOLVED: time-reversal's benefit is much larger
+   under the real channel, but the "double win" does not survive (now
+   a pure peak-vs-width tradeoff), and the lens's own benefit becomes
+   negligible-to-negative at the pulse widths where real dispersion
+   dominates; see VALIDATED_KNOWLEDGE.md V7. V7's numbers, not V2-V5's
+   original ones, should be cited for any specific quantitative claim.
