@@ -12,11 +12,11 @@
 \contentsline {section}{\numberline {3}Results}{5}{section.3}%
 \contentsline {subsection}{\numberline {3.1}V1: tissue strongly attenuates a pulse with depth, but (under a flat tissue model) barely broadens it at this pulse width}{5}{subsection.3.1}%
 \contentsline {subsection}{\numberline {3.2}V2: time-reversal gives a real, simultaneous peak-and-width improvement at short pulse widths, under the flat tissue model}{6}{subsection.3.2}%
-\contentsline {subsection}{\numberline {3.3}V3: pre-compensation's extra hardware demand is modest where V2's benefit is real, under the flat tissue model}{6}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.3}V3: pre-compensation's extra hardware demand is modest where V2's benefit is real, under the flat tissue model}{7}{subsection.3.3}%
 \contentsline {subsection}{\numberline {3.4}V4: a graded coupling lens and time-reversal mostly stack, with a peak-vs-width trade-off, under the flat tissue model}{7}{subsection.3.4}%
-\contentsline {subsection}{\numberline {3.5}V5: the dose-scaling metric stays well-behaved, and quantifies V2/V4's pulse-count payoff, under the flat tissue model}{7}{subsection.3.5}%
+\contentsline {subsection}{\numberline {3.5}V5: the dose-scaling metric stays well-behaved, and quantifies V2/V4's pulse-count payoff, under the flat tissue model}{8}{subsection.3.5}%
 \contentsline {subsection}{\numberline {3.6}V6: a realistic Debye-relaxation tissue model reveals dispersion is much stronger than the flat model assumed, specifically where V2--V5's findings live}{8}{subsection.3.6}%
-\contentsline {subsection}{\numberline {3.7}V7: rerunning V2--V5 under the Debye tissue model substantially revises their numbers, and overturns V2's double win and V4's lens-benefit framing}{8}{subsection.3.7}%
-\contentsline {section}{\numberline {4}Discussion}{9}{section.4}%
-\contentsline {subsection}{\numberline {4.1}What V6--V7 demonstrate about the research process, not just the physics}{9}{subsection.4.1}%
-\contentsline {subsection}{\numberline {4.2}Scope and what real validation would require}{10}{subsection.4.2}%
+\contentsline {subsection}{\numberline {3.7}V7: rerunning V2--V5 under the Debye tissue model substantially revises their numbers, and overturns V2's double win and V4's lens-benefit framing}{10}{subsection.3.7}%
+\contentsline {section}{\numberline {4}Discussion}{11}{section.4}%
+\contentsline {subsection}{\numberline {4.1}What V6--V7 demonstrate about the research process, not just the physics}{11}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Scope and what real validation would require}{11}{subsection.4.2}%

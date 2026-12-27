@@ -300,6 +300,16 @@ fairly uniform attenuation, not undo a badly smeared pulse shape --
 a conclusion Section~\ref{sec:v6} later shows does not generalize to
 shorter pulse widths once a more realistic tissue model is used.
 
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_core_attenuation.pdf}
+\caption{V1 (flat tissue model). (a) Peak field drops roughly
+exponentially with depth, to $\sim$3.8\% of the launched value by
+6 cm. (b) FWHM broadening stays within $\sim$4\% over the same
+depth range -- a nearly-flat channel at this 0.5 ns pulse width.}
+\label{fig:core-attenuation}
+\end{figure}
+
 \subsection{V2: time-reversal gives a real, simultaneous peak-and-width improvement at short pulse widths, under the flat tissue model}
 \label{sec:v2}
 
@@ -345,6 +355,18 @@ not a worse version of matched filtering.
 channel transfer function $T(f)$ is known exactly (the simulation's
 own ground truth) and uses the flat tissue approximation flagged in
 V1. Both caveats become load-bearing in Sections~\ref{sec:v6}--\ref{sec:v7}.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_precompensation.pdf}
+\caption{V2 (flat tissue model), depth = 4 cm. (a) Matched-filter
+peak gain peaks at $\tau=0.1$ ns ($+21\%$); Wiener instead trades
+peak amplitude away as $\tau$ shrinks. (b) At that same $\tau$,
+matched filter also narrows the focal pulse ($-11\%$ FWHM) -- the
+``double win'' -- while Wiener trades width for amplitude more
+aggressively at other pulse widths.}
+\label{fig:precompensation}
+\end{figure}
 
 \subsection{V3: pre-compensation's extra hardware demand is modest where V2's benefit is real, under the flat tissue model}
 
@@ -455,6 +477,18 @@ lens+time-reversal delivery needs only $\sim$43\% as many pulses
 (roughly $2.3\times$ fewer) as naive delivery to reach the same target
 dose -- a statement about this simulation's internal consistency, not
 a biological claim.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_lens_and_dose.pdf}
+\caption{Flat tissue model, $\tau=0.1$ ns, depth = 4 cm. (a) V4:
+naive stacking of lens and time-reversal ($+40.1\%$) falls short of
+the independent-product prediction ($+50.4\%$) but captures
+$\sim$92\% of the fully re-optimized bound ($+53.0\%$). (b) V5:
+pulse count needed to match the naive target dose -- the combined
+delivery needs only $\sim$43\% as many pulses as naive.}
+\label{fig:lens-and-dose}
+\end{figure}
 
 \subsection{V6: a realistic Debye-relaxation tissue model reveals dispersion is much stronger than the flat model assumed, specifically where V2--V5's findings live}
 \label{sec:v6}
@@ -586,6 +620,22 @@ V5's pulse-count reduction from time-reversal alone roughly triples
 contribution turns negligible-to-negative. This entry's numbers, not
 V2--V5's original flat-model figures, should be cited for any specific
 quantitative claim about this project.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_debye_revision.pdf}
+\caption{The central revision this paper reports. (a) V6: under the
+realistic Debye-relaxation channel, FWHM broadening grows sharply as
+pulse width shrinks -- reaching 2.7--3.1$\times$ at $\tau=0.1$ ns,
+versus the flat model's few-percent effect. (b) V7: matched-filter
+peak gain under the flat model (gray) stays modest across all pulse
+widths, while under the realistic Debye channel (green) it grows
+sharply at short $\tau$, reaching $14$--$22\times$ at $\tau=0.02$ ns
+-- the flat-model approximation did not just shift V2--V5's numbers,
+it understated the effect by an order of magnitude at the pulse
+widths those findings depend on.}
+\label{fig:debye-revision}
+\end{figure}
 
 % ============================================================
 \section{Discussion}
