@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023) (preloaded format=pdflatex 2024.2.14)  27 DEC 2026 13:52
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023) (preloaded format=pdflatex 2024.2.14)  27 DEC 2026 17:22
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -319,7 +319,10 @@ Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 2
 85.
 )
 \Hy@SectionHShift=\skip55
-) (/usr/local/texlive/2023/texmf-dist/tex/latex/enumitem/enumitem.sty
+) (/usr/local/texlive/2023/texmf-dist/tex/latex/xurl/xurl.sty
+Package: xurl 2022/01/09 v 0.10 modify URL breaks
+)
+(/usr/local/texlive/2023/texmf-dist/tex/latex/enumitem/enumitem.sty
 Package: enumitem 2019/06/20 v3.9 Customized lists
 \labelindent=\skip56
 \enit@outerparindent=\dimen179
@@ -343,24 +346,24 @@ File: l3backend-pdftex.def 2023-01-16 L3 backend support: PDF output (pdfTeX)
 (./paper.aux)
 \openout1 = `paper.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 20.
-LaTeX Font Info:    ... okay on input line 20.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 21.
+LaTeX Font Info:    ... okay on input line 21.
 
 *geometry* driver: auto-detecting
 *geometry* detected driver: pdftex
@@ -418,19 +421,19 @@ Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
 File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Liv
 e
 ))
-Package hyperref Info: Link coloring OFF on input line 20.
+Package hyperref Info: Link coloring OFF on input line 21.
 
 (./paper.out) (./paper.out)
 \@outlinefile=\write3
 \openout3 = `paper.out'.
 
-LaTeX Font Info:    Trying to load font information for U+msa on input line 22.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 23.
 
 
 (/usr/local/texlive/2023/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 22.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 23.
 
 
 (/usr/local/texlive/2023/texmf-dist/tex/latex/amsfonts/umsb.fd
@@ -448,7 +451,7 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 File: figures/fig_core_attenuation.pdf Graphic file (type pdf)
 <use figures/fig_core_attenuation.pdf>
 Package pdftex.def Info: figures/fig_core_attenuation.pdf  used on input line 3
-05.
+06.
 (pdftex.def)             Requested size: 469.75502pt x 182.37495pt.
 
 
@@ -459,22 +462,18 @@ LaTeX Warning: `h' float specifier changed to `ht'.
 File: figures/fig_precompensation.pdf Graphic file (type pdf)
 <use figures/fig_precompensation.pdf>
 Package pdftex.def Info: figures/fig_precompensation.pdf  used on input line 36
-1.
+2.
 (pdftex.def)             Requested size: 469.75502pt x 182.43773pt.
 
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
-[6 <./figures/fig_core_attenuation.pdf>]
-Overfull \hbox (34.25352pt too wide) in paragraph at lines 385--394
- [][] 
- []
-
-[7 <./figures/fig_precompensation.pdf>]
+[6 <./figures/fig_core_attenuation.pdf>] [7 <./figures/fig_precompensation.pdf>
+]
 <figures/fig_lens_and_dose.pdf, id=256, 465.23692pt x 193.32225pt>
 File: figures/fig_lens_and_dose.pdf Graphic file (type pdf)
 <use figures/fig_lens_and_dose.pdf>
-Package pdftex.def Info: figures/fig_lens_and_dose.pdf  used on input line 483.
+Package pdftex.def Info: figures/fig_lens_and_dose.pdf  used on input line 485.
 
 (pdftex.def)             Requested size: 469.75502pt x 195.20673pt.
 
@@ -485,25 +484,18 @@ LaTeX Warning: `h' float specifier changed to `ht'.
 <figures/fig_debye_revision.pdf, id=312, 460.58525pt x 193.32225pt>
 File: figures/fig_debye_revision.pdf Graphic file (type pdf)
 <use figures/fig_debye_revision.pdf>
-Package pdftex.def Info: figures/fig_debye_revision.pdf  used on input line 626
+Package pdftex.def Info: figures/fig_debye_revision.pdf  used on input line 628
 .
 (pdftex.def)             Requested size: 469.75502pt x 197.18018pt.
- [10] [11 <./figures/fig_debye_revision.pdf>]
-Overfull \hbox (73.0963pt too wide) in paragraph at lines 714--730
-\OT1/cmr/m/n/10.95 loged in this project's ac-com-pa-ny-ing brain-storm doc-u-m
-ent (\OT1/cmtt/m/n/10.95 ../Baum[]Notes[]Breakthrough[]Opportunities.md\OT1/cmr
-/m/n/10.95 ,
- []
-
-[12] (./paper.aux)
+ [10] [11 <./figures/fig_debye_revision.pdf>] [12] (./paper.aux)
 Package rerunfilecheck Info: File `paper.out' has not changed.
 (rerunfilecheck)             Checksum: 18EDD69FE5A0159BE4E4CA0FAD5CFD83;8902.
  ) 
 Here is how much of TeX's memory you used:
- 10855 strings out of 476025
- 169425 string characters out of 5790017
+ 10883 strings out of 476025
+ 170143 string characters out of 5790017
  1865388 words of memory out of 5000000
- 31110 multiletter control sequences out of 15000+600000
+ 31134 multiletter control sequences out of 15000+600000
  523173 words of font info for 74 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  75i,11n,76p,921b,469s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -525,10 +517,10 @@ exmf-dist/fonts/type1/public/amsfonts/cm/cmsy5.pfb></usr/local/texlive/2023/tex
 mf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/local/texlive/2023/texmf
 -dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/local/texlive/2023/texmf-
 dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb>
-Output written on paper.pdf (12 pages, 280824 bytes).
+Output written on paper.pdf (12 pages, 279822 bytes).
 PDF statistics:
- 425 PDF objects out of 1000 (max. 8388607)
- 363 compressed objects within 4 object streams
+ 424 PDF objects out of 1000 (max. 8388607)
+ 362 compressed objects within 4 object streams
  53 named destinations out of 1000 (max. 500000)
  197 words of extra memory for PDF output out of 10000 (max. 10000000)
 
